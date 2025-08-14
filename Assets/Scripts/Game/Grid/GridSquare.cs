@@ -1,0 +1,118 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum SquareColor
+{
+    NotSet,
+    Blue,
+    Orange,
+    Mint,
+    Yellow,
+    Green,
+    Pink,
+    Purple
+
+}
+public class GridSquare : MonoBehaviour
+{
+    public Image hooverImage;
+    public Image activeImage;
+    public Image normalImage;
+    public List<Sprite> normalImages;
+
+    private SquareColor currentSquareColor = SquareColor.NotSet;
+
+    public SquareColor GetCurrentColor()
+    {
+        return currentSquareColor;
+    }
+    public bool Selected { get; set; }
+    public int SquareIndex { get; set; }
+    public bool SquareOccupied { get; set; }
+
+    private void Start()
+    {
+        Selected = false;
+        SquareOccupied = false;
+    }
+
+    internal void PlaceShapeOnBoard(SquareColor color)
+    {
+        currentSquareColor = color;
+        ActivateSquare();
+    }
+
+    public bool CanWePlacedSquare()
+    {
+        return hooverImage.gameObject.activeSelf;
+    }
+
+    public void ActivateSquare()
+    {
+        hooverImage.gameObject.SetActive(false);
+        activeImage.gameObject.SetActive(true);
+        Selected = true;
+        SquareOccupied = true;
+    }
+
+    public void Deactivate()
+    {
+        currentSquareColor = SquareColor.NotSet;
+        activeImage.gameObject.SetActive(false);
+    }
+
+    public void ClearOccupied()
+    {
+        currentSquareColor = SquareColor.NotSet;
+        Selected = false;
+        SquareOccupied = false;
+    }
+
+    public void SetImage(bool setFirstImage)
+    {
+        normalImage.GetComponent<Image>().sprite = setFirstImage ? normalImages[1] : normalImages[0];
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (SquareOccupied == false)
+        {
+            Selected = true;
+            hooverImage.gameObject.SetActive(true);
+        }
+        else if (collision.GetComponent<ShapeSquare>() != null)
+        {
+            collision.GetComponent<ShapeSquare>().SetOccupied();
+        }
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        Selected = true;
+        if (SquareOccupied == false)
+        {
+            hooverImage.gameObject.SetActive(true);
+        }
+        else if (collision.GetComponent<ShapeSquare>() != null)
+        {
+            collision.GetComponent<ShapeSquare>().SetOccupied();
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        if (SquareOccupied == false)
+        {
+            Selected = false;
+            hooverImage.gameObject.SetActive(false);
+        }
+        else if (collision.GetComponent<ShapeSquare>() != null)
+        {
+            collision.GetComponent<ShapeSquare>().UnOccupied();
+        }
+    }
+
+}

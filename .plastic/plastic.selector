@@ -1,0 +1,4 @@
+repository "Block Adventure 2025-08-01_15-06-07/Block Adventure@18967634326685@cloud"
+  path "/"
+    br "/main"
+    co "/main"
